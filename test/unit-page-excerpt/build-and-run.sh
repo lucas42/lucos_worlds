@@ -3,8 +3,7 @@
 # Dockerfile — this test must exercise the genuine artifact, not a stand-in),
 # then a thin test-only layer on top that adds the unit test file (see
 # unit.Dockerfile for why this has to be a second build stage rather than a
-# docker-compose bind-mount), then runs it with the image's own vendored
-# PHPUnit.
+# docker-compose bind-mount), then runs it.
 #
 # Used identically by CircleCI and local runs — see .circleci/config.yml.
 # Fast, no-network unit test of Page::getExcerpt()'s first-line-aware
@@ -15,5 +14,5 @@ cd "$(dirname "$0")"
 docker build -t lucos_worlds_unit_test_base -f ../../Dockerfile ../..
 docker build -t lucos_worlds_unit_test --build-arg BASE_IMAGE=lucos_worlds_unit_test_base -f unit.Dockerfile .
 
-docker run --rm --entrypoint /app/www/vendor/bin/phpunit lucos_worlds_unit_test \
-    --bootstrap /app/www/vendor/autoload.php --no-configuration /tmp/PageExcerptTest.php
+docker run --rm --entrypoint php lucos_worlds_unit_test \
+    /tmp/phpunit.phar --bootstrap /app/www/vendor/autoload.php --no-configuration /tmp/PageExcerptTest.php
