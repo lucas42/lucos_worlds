@@ -7,7 +7,7 @@
 # keeps the estate's lucas42/lucos_<project>_<role> image convention, pins
 # the version in git so Dependabot can raise upgrade PRs, and gives a home
 # for the baked-in "lucos" theme.
-FROM lscr.io/linuxserver/bookstack:26.09.20260929
+FROM lscr.io/linuxserver/bookstack:26.12.20261208
 ARG VERSION
 ENV VERSION=$VERSION
 

@@ -4,7 +4,8 @@ Page-render smoke test for lucas42/lucos_worlds#99.
 Logs in to the real, patched BookStack image as the seeded admin, creates a
 book and a page through the normal web forms, then GETs the page and checks
 it renders: HTTP 200, the page-nav and book-tree sidebars, and the
-og:description excerpt from the Page::getExcerpt() patch (lucos_worlds#52).
+og:description excerpt from the Page::getExcerpt() patch (lucos_worlds#52),
+then edits the page and checks the edit was saved (lucos_worlds#112).
 Exits non-zero with a diagnostic on any failure.
 """
 import html
@@ -88,6 +89,23 @@ def main():
     if failed:
         fail(f"page rendered but missing: {', '.join(failed)}")
     print("[driver] PASS: page view rendered correctly")
+
+    url = f"{BASE}/books/smoke-book/page/smoke-page"
+    form = s.get(f"{url}/edit", timeout=10)
+    if form.status_code != 200:
+        fail(f"opening the page editor returned HTTP {form.status_code}")
+    r = s.post(url, data={
+        "_token": csrf_token(form.text),
+        "_method": "PUT",
+        "name": "Smoke Page",
+        "html": "<p>Edited summary line.</p>",
+    }, allow_redirects=False, timeout=10)
+    if r.status_code != 302 or not r.headers.get("Location", "").endswith("/books/smoke-book/page/smoke-page"):
+        fail(f"saving the page edit failed: HTTP {r.status_code}, Location {r.headers.get('Location')}")
+    r = s.get(url, timeout=10)
+    if r.status_code != 200 or "Edited summary line." not in r.text or "Body text." in r.text:
+        fail(f"the page edit was not saved (HTTP {r.status_code} on re-read)")
+    print("[driver] PASS: page edit was saved")
 
 
 if __name__ == "__main__":

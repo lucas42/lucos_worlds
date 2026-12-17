@@ -39,7 +39,7 @@ jobs:
           # binds candidate key selection to the token's declared alg, for
           # both key shapes (JWK-array discovery keys and the file:// manual
           # config path). No mock IdP or docker-compose stack needed here —
-          # just the real, patched image's own vendored PHPUnit + phpseclib3.
+          # just the real, patched image and its vendored phpseclib3.
           command: |
             cd test/unit-oidc-alg-binding
             ./build-and-run.sh
@@ -55,9 +55,8 @@ jobs:
           # Unit-level coverage for lucas42/lucos_worlds#6:
           # InfoController::buildPayload() maps BookStack's
           # database/cache/session health into the lucos /_info schema. No
-          # mock IdP or docker-compose stack needed here — just the real
-          # image's own vendored PHPUnit against InfoController.php exactly
-          # as shipped. The request-time wiring (route registration + live
+          # mock IdP or docker-compose stack needed here — just
+          # InfoController.php exactly as shipped in the real image. The request-time wiring (route registration + live
           # health checks against the real app/DB) is covered separately by
           # test-oidc-es256, which asserts the live /_info response
           # alongside its OIDC login checks.
@@ -78,7 +77,7 @@ jobs:
           # auto-derived text before truncating, so a summary paragraph
           # followed by a list/table doesn't bleed into the excerpt/
           # og:description. No mock IdP or docker-compose stack needed here
-          # — just the real, patched image's own vendored PHPUnit.
+          # — just the real, patched image.
           command: |
             cd test/unit-page-excerpt
             ./build-and-run.sh
@@ -92,8 +91,8 @@ jobs:
       - run:
           name: Run page-render smoke test
           # lucas42/lucos_worlds#99: creates a book and page in the real,
-          # patched image and GETs it, asserting a 200, both sidebars and
-          # the og:description excerpt. Nothing else renders a page, so a
+          # patched image and GETs it, asserting a 200, both sidebars, the
+          # og:description excerpt, and that an edit to the page is saved. Nothing else renders a page, so a
           # base-image bump that breaks a patched view (or a view it
           # depends on) would otherwise pass CI and 500 in production
           # (lucas42/lucos#315).
