@@ -1,0 +1,6 @@
+# LOCAL UX TESTING ONLY — not committed, not part of the deployment.
+services:
+  lucos_worlds_web:
+    environment:
+      - AUTH_METHOD=standard
+      - REGISTRATION_ENABLED=true
