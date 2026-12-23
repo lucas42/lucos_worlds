@@ -55,6 +55,10 @@ COPY patches/Oidc/OidcJwtSigningKey.php /app/www/app/Access/Oidc/OidcJwtSigningK
 COPY patches/Entities/Page.php /app/www/app/Entities/Models/Page.php
 COPY patches/views/pages/show.blade.php /app/www/resources/views/pages/show.blade.php
 
+# Weekly log rotation reopens php-fpm's log (SIGUSR1) instead of restarting it; fails the build if upstream's line changes.
+RUN grep -q 's6-svc -t /run/service/svc-php-fpm' /etc/logrotate.d/php-fpm \
+ && sed -i 's|s6-svc -t /run/service/svc-php-fpm|s6-svc -1 /run/service/svc-php-fpm|' /etc/logrotate.d/php-fpm
+
 # Theme source lives OUTSIDE /config on purpose: /config is a persistent
 # volume, so anything baked into the image under a /config-backed path would
 # be shadowed forever after the first container start. The custom-init
