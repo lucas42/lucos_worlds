@@ -11,6 +11,11 @@ FROM lscr.io/linuxserver/bookstack:26.12.20261215
 ARG VERSION
 ENV VERSION=$VERSION
 
+# Each whole-file patch below is preceded by the sha256 of the upstream file it
+# was written against (lucas42/lucos_worlds#98). If a check fails on a version
+# bump, start again from the new upstream file, re-apply our change, then update
+# the hash. Changes under patches/Oidc/ need lucos-security review (ADR-0002).
+
 # ES256/EC OIDC support patch (lucas42/lucos_worlds#26, decision in #21):
 # lucos_aithne signs exclusively with ES256 and publishes no RSA key, but
 # upstream BookStack's OIDC client is RSA/RS256-only by design (see
@@ -26,8 +31,11 @@ ENV VERSION=$VERSION
 # The integration test (test/oidc-es256/) exercises this patch end-to-end
 # against the real image and gates CI, specifically so a future Dependabot
 # BookStack version bump can't silently break it.
+RUN echo "55a40ef46e75e9f9f157616667727cfd29e0df31d0b990c7ba797f3b580c14ef  /app/www/app/Access/Oidc/OidcProviderSettings.php" | sha256sum -c -
 COPY patches/Oidc/OidcProviderSettings.php /app/www/app/Access/Oidc/OidcProviderSettings.php
+RUN echo "86adee32e0ed0689e226779edda1cef28b854cc6e50ac48174a51e23f358050a  /app/www/app/Access/Oidc/OidcJwtWithClaims.php" | sha256sum -c -
 COPY patches/Oidc/OidcJwtWithClaims.php /app/www/app/Access/Oidc/OidcJwtWithClaims.php
+RUN echo "294061219ea4f5ba9282d22f005595387cc1464dccb8f1bc6c1c51e39c377c47  /app/www/app/Access/Oidc/OidcJwtSigningKey.php" | sha256sum -c -
 COPY patches/Oidc/OidcJwtSigningKey.php /app/www/app/Access/Oidc/OidcJwtSigningKey.php
 
 # Page auto-description patch (lucas42/lucos_worlds#52): a Page has no
@@ -52,7 +60,9 @@ COPY patches/Oidc/OidcJwtSigningKey.php /app/www/app/Access/Oidc/OidcJwtSigningK
 # The unit test (test/unit-page-excerpt/) pins this against the real
 # patched image so a future Dependabot BookStack version bump can't
 # silently regress it.
+RUN echo "69d4888d2cda20f52b58a8e66dba8fbdc0e5df7d2398f7c94390da57a77c77e1  /app/www/app/Entities/Models/Page.php" | sha256sum -c -
 COPY patches/Entities/Page.php /app/www/app/Entities/Models/Page.php
+RUN echo "0a8f0fb77ece5482fa8bbbec2af16beab4b45f4d96ebd1f2a056713205310d96  /app/www/resources/views/pages/show.blade.php" | sha256sum -c -
 COPY patches/views/pages/show.blade.php /app/www/resources/views/pages/show.blade.php
 
 # Weekly log rotation reopens php-fpm's log (SIGUSR1) instead of restarting it; fails the build if upstream's line changes.
